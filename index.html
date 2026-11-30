@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>ESRS/TBL Annotation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #183047;
+      --muted: #4b6174;
+      --border: #dce4eb;
+      --page: #f5f7fa;
+      --source: #edf4fb;
+      --green: #075f51;
+      --selection: #f0f8f4;
+      --optional: #fbf8f2;
+      --radius: 14px;
+      --highlight-0: 255 227 160;
+      --highlight-1: 202 237 223;
+      --highlight-2: 231 219 255;
+      --highlight-3: 255 222 215;
+      --highlight-4: 217 234 255;
+      --highlight-5: 223 238 189;
+      --highlight-strong-0: #f7ce6d;
+      --highlight-strong-1: #9bd7c0;
+      --highlight-strong-2: #c8b3f5;
+      --highlight-strong-3: #f1b6ab;
+      --highlight-strong-4: #acd1ff;
+      --highlight-strong-5: #bedc83;
+      font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--page); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button, select, summary, .option { cursor: pointer; }
+    button, input, select, textarea { min-width: 0; }
+    :focus-visible { outline: 3px solid #2783bb; outline-offset: 3px; }
+    button { background: #fff; border: 1px solid #b9c9d6; border-radius: 8px; padding: 8px 13px; font-size: .88rem; font-weight: 650; }
+    button:hover:not(:disabled) { background: #eaf2f7; }
+    button:disabled { cursor: default; opacity: .5; }
+    button.guide-trigger { background: #e9f3ff; border-color: #527aa5; color: #173b64; white-space: nowrap; }
+    button.guide-trigger:hover { background: #dcecff; }
+    input:not([type=checkbox]), select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #acbdcb; border-radius: 7px; background: #fff; }
+    input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); }
+    textarea { resize: vertical; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.2; letter-spacing: -.04em; }
+    h2 { font-size: 1.15rem; letter-spacing: -.02em; }
+    h3 { font-size: .95rem; }
+    .muted, .hint { color: var(--muted); }
+    .hint { font-size: .82rem; }
+    .wrap { max-width: 1290px; margin: 0 auto; padding: 0 26px; }
+    .header { background: #fff; border-bottom: 1px solid var(--border); }
+    .header .wrap { padding-top: 25px; padding-bottom: 24px; }
+    .header-row, .navigation, .actions, .progress-label { display: flex; align-items: center; }
+    .header-row { justify-content: space-between; gap: 16px; }
+    .actions { gap: 8px; flex-wrap: wrap; }
+    .optional label, .search-label { display: grid; gap: 4px; font-size: .875rem; font-weight: 650; align-content: start; }
+    .progress-box { width: min(215px, 100%); }
+    .progress-label { justify-content: space-between; gap: 8px; font-size: .875rem; font-variant-numeric: tabular-nums; }
+    progress { width: 100%; height: 7px; accent-color: var(--green); }
+    #notice { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+    #notice:empty { display: none; }
+    #notice[data-error] { color: #8d2626; }
+    .navigation {
+      position: sticky; top: 0; z-index: 2; min-height: 72px; background: var(--page);
+      justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); padding: 12px 0;
+    }
+    .navigation label { font-size: .85rem; font-weight: 650; }
+    .page-picker { display: flex; align-items: center; gap: 8px; }
+    #page-number { width: 65px; text-align: center; font-variant-numeric: tabular-nums; }
+    .workspace { display: grid; grid-template-columns: minmax(270px, .9fr) minmax(0, 1.35fr); gap: 24px; align-items: start; padding: 22px 0 36px; }
+    .source { position: sticky; top: 94px; padding: 20px; background: var(--source); border: 1px solid #cbdae8; border-radius: var(--radius); }
+    .source h2 { margin-bottom: 10px; }
+    #source-text { max-height: calc(100vh - 200px); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #source-hint { margin-top: 12px; }
+    .requirements { display: grid; gap: 15px; min-width: 0; }
+    .requirements-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .card { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--stripe); border-radius: var(--radius); padding: 15px 17px; scroll-margin-top: 84px; }
+    [data-tone="0"] { --stripe: #b8801b; }
+    [data-tone="1"] { --stripe: #24836f; }
+    [data-tone="2"] { --stripe: #805bb2; }
+    [data-tone="3"] { --stripe: #ae5d51; }
+    [data-tone="4"] { --stripe: #406eaa; }
+    [data-tone="5"] { --stripe: #65802f; }
+    .card.is-muted { border-left-color: var(--border); }
+    mark { background: var(--focus-fill, var(--default-fill)); color: inherit; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    #source-text mark { cursor: pointer; }
+    .highlight-links { position: fixed; z-index: 4; max-width: calc(100vw - 16px); max-height: min(240px, 40vh); overflow: auto; padding: 5px; border: 1px solid #b9c9d6; border-radius: 8px; background: #fff; box-shadow: 0 5px 16px #18304733; }
+    .highlight-links:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px; }
+    .highlight-links button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px; font-size: .82rem; }
+    .highlight-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #18304730; }
+    .requirement-text { margin: 8px 0 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pickers { display: grid; gap: 10px; }
+    .pickers.sustainability { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+    .picker { background: var(--selection); border: 1px solid #cce1d5; border-radius: 9px; padding: 10px; min-width: 0; }
+    .picker > summary, .optional > summary { font-size: .95rem; font-weight: 650; }
+    .picker > summary { color: var(--green); }
+    .picker[open] > summary, .optional[open] > summary { margin-bottom: 6px; }
+    .picker-toolbar { display: flex; align-items: center; gap: 8px; }
+    .picker-toolbar .search-label { flex: 1; min-width: 0; }
+    .picker-view { display: flex; flex: none; gap: 3px; padding: 3px; border: 1px solid #c8d9cf; border-radius: 8px; background: #fff; }
+    .picker-view button { padding: 4px 9px; border: 1px solid transparent; font-size: .8rem; }
+    .picker-view button[aria-pressed="true"] { background: #e5f2eb; border-color: #73a395; color: var(--green); }
+    .selected { padding: 6px 0 0; display: flex; flex-wrap: wrap; gap: 5px; }
+    .selected:empty { display: none; }
+    .selected button { font-size: .76rem; text-align: left; padding: 3px 8px; border-color: #aacdb9; background: #fff; }
+    .results { margin: 6px 0 0; max-height: 117px; overflow: auto; background: #fff; border-radius: 7px; border: 1px solid #c8d9cf; }
+    .results p { padding: 9px; }
+    .option { display: flex; gap: 7px; align-items: flex-start; padding: 5px 8px; font-size: .875rem; }
+    .option:hover { background: #f2f7f4; }
+    .option + .option { border-top: 1px solid #e4ece7; }
+    .option input { flex: none; margin: 3px 0 0; }
+    .option small { display: block; color: var(--muted); }
+    .results.pcf-tree { max-height: min(230px, 42vh); }
+    .pcf-tree > .pcf-branch + .pcf-branch { border-top: 1px solid #e4ece7; }
+    .pcf-branch summary { padding: 5px 8px; color: var(--green); font-size: .85rem; font-weight: 650; overflow-wrap: anywhere; }
+    .pcf-branch summary:hover { background: #f2f7f4; }
+    .pcf-branch .pcf-branch { margin: 0 6px 4px 13px; border-left: 1px solid #c8d9cf; }
+    .pcf-branch .pcf-branch > summary { font-weight: 550; }
+    .pcf-branch .option { margin-left: 11px; }
+    .pcf-branch .option span { overflow-wrap: anywhere; min-width: 0; }
+    .optional { background: var(--optional); border-radius: 8px; margin-top: 9px; padding: 9px 10px 10px; }
+    .optional > summary { color: #58472b; }
+    .review-fields, .extraction-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+    .review-fields .full { grid-column: 1 / -1; }
+    .review-fields label { align-content: start; }
+    .extraction-fields { padding-bottom: 9px; border-bottom: 1px solid #e5d9c2; }
+    .review-fields select, .review-fields textarea, .review-fields .hint { font-weight: 400; }
+    .reference-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(560px, 96vw); height: 100dvh; max-height: 100dvh; border: 0; border-left: 1px solid var(--border); padding: 0; box-shadow: -10px 0 40px #0e263437; }
+    .reference-drawer[open] { display: flex; flex-direction: column; animation: slide-in .22s ease-out; }
+    .reference-drawer[data-closing] { animation: slide-out .17s ease-in forwards; }
+    .reference-drawer::backdrop { background: #132d4650; }
+    .drawer-top { display: grid; flex: none; gap: 10px; padding: 18px 18px 12px; background: var(--page); border-bottom: 1px solid var(--border); }
+    .drawer-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .guide-sections { display: flex; gap: 7px; }
+    .guide-sections button { flex: 1; }
+    .guide-sections button[aria-pressed="true"] { background: #e5f2eb; border-color: #73a395; color: var(--green); }
+    .drawer-top [hidden] { display: none; }
+    .reference-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px 20px; }
+    .guide-intro { margin-bottom: 12px; font-size: .875rem; }
+    .reference-group { margin-top: 8px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; }
+    .reference-group > summary { color: var(--green); font-size: .92rem; font-weight: 650; }
+    .reference-group .reference-group { background: var(--page); }
+    .reference-entry { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .reference-entry:last-child { border-bottom: 0; }
+    .reference-entry summary { font-size: .9rem; font-weight: 650; }
+    .reference-entry p { margin-top: 6px; white-space: pre-line; overflow-wrap: anywhere; font-size: .875rem; }
+    .esrs-subtopics { margin: 8px 0 0; padding-inline-start: 1.25rem; font-size: .875rem; line-height: 1.45; }
+    .esrs-subtopics > li + li { margin-top: 7px; }
+    .esrs-subtopics li::marker { color: var(--green); }
+    .esrs-subtopics ul { list-style: circle; margin: 4px 0 0; padding-inline-start: 1.15rem; color: var(--muted); }
+    .esrs-subtopics ul li + li { margin-top: 3px; }
+    .esrs-examples { display: block; margin-top: 3px; }
+    .guide-check { border-left: 3px solid #cbb487; }
+    .guide-check > summary { color: #58472b; }
+    .guide-check p, .guide-check dl { margin: 8px 0 0; font-size: .875rem; }
+    .guide-check dt { font-weight: 650; }
+    .guide-check dd { margin: 2px 0 7px; color: var(--muted); }
+    @keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes slide-out { to { transform: translateX(100%); } }
+    @media (prefers-reduced-motion: reduce) { .reference-drawer[open] { animation: none; } }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 770px) {
+      .wrap { padding-inline: 15px; }
+      .workspace { grid-template-columns: 1fr; gap: 15px; padding-top: 15px; }
+      .source { position: static; padding: 15px; }
+      #source-text { max-height: none; }
+      .header-row { align-items: flex-start; flex-direction: column; }
+      .navigation { flex-wrap: wrap; gap: 8px; }
+      .card { scroll-margin-top: 130px; }
+    }
+    @media (max-width: 540px) {
+      .pickers.sustainability { grid-template-columns: 1fr; }
+      .review-fields, .extraction-fields { grid-template-columns: 1fr; }
+      .navigation .actions { gap: 6px; }
+      .navigation .actions button { padding-inline: 10px; }
+      .card { padding-inline: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <div class="header-row">
+        <h1>ESRS/TBL Annotation</h1>
+        <div class="progress-box">
+          <div class="progress-label"><label for="progress">Progress</label><span id="progress-text"></span></div>
+          <progress id="progress" value="0" max="1"></progress>
+        </div>
+      </div>
+      <p id="notice" role="status">Loading progress…</p>
+    </div>
+  </header>
+  <main id="workspace" class="wrap" inert>
+    <nav class="navigation" aria-label="Passage navigation">
+      <form id="page-form" class="page-picker">
+        <label for="page-number">Page</label>
+        <input id="page-number" type="number" min="1" step="1" required inputmode="numeric">
+        <span id="page-total"></span>
+        <button type="submit">Go</button>
+      </form>
+      <div class="actions">
+        <button id="prev" type="button">Previous</button>
+        <button id="next" type="button">Next</button>
+        <button id="references" class="guide-trigger" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false">Annotation guide</button>
+      </div>
+    </nav>
+    <div class="workspace">
+      <section class="source" aria-labelledby="source-heading">
+        <h2 id="source-heading">Source passage</h2>
+        <p id="source-text" tabindex="0"></p>
+        <p id="source-hint" class="hint" hidden></p>
+      </section>
+      <section class="requirements" aria-labelledby="requirements-heading">
+        <div class="requirements-heading"><h2 id="requirements-heading">Extracted requirements</h2><span id="requirement-count" class="hint"></span></div>
+        <p class="hint">A small LLM released under an open-source license extracted these requirements from the source passages. Some requirements may omit relevant details or contain grammatical errors.</p>
+        <div id="requirements" class="requirements"></div>
+      </section>
+    </div>
+  </main>
+  <div id="highlight-links" class="highlight-links" role="group" aria-label="Matching requirements" hidden></div>
+  <dialog id="drawer" class="reference-drawer" aria-labelledby="reference-title">
+    <div class="drawer-top">
+      <div class="drawer-heading"><h2 id="reference-title">Annotation guide</h2><button id="close-drawer" type="button">Close</button></div>
+      <div class="guide-sections" role="group" aria-label="Guide section">
+        <button id="show-classification-guide" type="button" aria-controls="classification-guide" aria-pressed="true">Classification</button>
+        <button id="show-checks-guide" type="button" aria-controls="checks-guide" aria-pressed="false">Optional checks</button>
+      </div>
+      <label id="reference-search-label" class="search-label">Search labels<input id="reference-search" type="search" autocomplete="off"></label>
+    </div>
+    <div id="reference-body" class="reference-body">
+      <section id="classification-guide" aria-label="Classification guide">
+        <p id="classification-intro" class="guide-intro" hidden>Classify the extracted requirement. Select each ESRS topic and TBL dimension it directly addresses.</p>
+        <div id="reference-list"></div>
+      </section>
+      <section id="checks-guide" aria-label="Optional checks guide" hidden>
+        <details class="reference-group guide-check" open>
+          <summary>Requirement atomicity</summary>
+          <p>An atomic requirement expresses one obligation or constraint that can be assessed on its own. Judge one extracted card at a time and use the source passage to clarify its wording.</p>
+          <p><strong>Could one duty be fulfilled while another is left unmet?</strong> An undertaking can disclose its Scope 1 emissions and still omit its Scope 2 emissions. A card that combines both disclosures therefore contains multiple requirements.</p>
+          <p>Keep the responsible party, mandatory or prohibitive wording, and applicable conditions, exceptions, and deadlines with each duty. When a condition applies to several duties, include it in each requirement.</p>
+          <dl>
+            <dt>One requirement</dt><dd>The card expresses one independently assessable duty or constraint, with any details that qualify it.</dd>
+            <dt>Multiple requirements</dt><dd>The card combines two or more duties or constraints that can be assessed separately.</dd>
+            <dt>No requirement</dt><dd>The card expresses no obligation or constraint.</dd>
+          </dl>
+          <p>Leave blank if you skip this check.</p>
+        </details>
+        <details class="reference-group guide-check">
+          <summary>Requirement extraction issue</summary>
+          <p>Compare the extracted requirement with the source. Select the main issue and use <strong>Extraction note</strong> to explain it. Leave the issue blank when you find none.</p>
+          <dl>
+            <dt>No identifiable requirement</dt><dd>The text contains no recognizable instruction, prohibition, or reporting obligation.</dd>
+            <dt>Not understandable</dt><dd>The action, subject, or object remains unclear after consulting the source passage.</dd>
+            <dt>Missing essential detail</dt><dd>The extraction omits a condition, exception, deadline, threshold, or other detail that affects the requirement.</dd>
+            <dt>Changed or added meaning</dt><dd>The extraction changes the meaning or introduces a claim, such as turning a permission into a duty.</dd>
+            <dt>Other</dt><dd>Describe the issue in the extraction note.</dd>
+          </dl>
+          <p>Leave blank if you skip this check.</p>
+        </details>
+        <details class="reference-group guide-check">
+          <summary>Source passage support</summary>
+          <p>Decide whether the source supports the extracted requirement as written, including its conditions and exceptions.</p>
+          <dl>
+            <dt>Supported</dt><dd>The source establishes the requirement as written.</dd>
+            <dt>Contradicted</dt><dd>The source conflicts with the requirement.</dd>
+            <dt>Neutral</dt><dd>The source neither establishes nor conflicts with the requirement.</dd>
+          </dl>
+          <p>Leave blank if you skip this check.</p>
+        </details>
+        <details class="reference-group guide-check">
+          <summary>Optional note</summary>
+          <p>Use this field for any additional notes.</p>
+        </details>
+      </section>
+    </div>
+  </dialog>
+  <script type="application/json" id="sample-data">{"assignment":{"assignment_id":"readiness-esrs-tbl-v2","passages":[{"passage_id":"ESRS_2025-0338","passage_text":"44. The undertaking shall disclose in metric tonnes of CO2eq its:\n\n- (a) gross Scope 1 GHG emissions;\n\n- (b) gross Scope 2 GHG emissions;\n\n- (c) gross Scope 3 GHG emissions; and\n\n- (d) total GHG emissions.","requirements":[{"frame_id":"ESRS_2025-0338_1","text":"The undertaking shall disclose gross Scope 1 GHG emissions in metric tonnes of CO2eq 44(a)."},{"frame_id":"ESRS_2025-0338_2","text":"The undertaking shall disclose gross Scope 2 GHG emissions in metric tonnes of CO2eq 44(b)."},{"frame_id":"ESRS_2025-0338_3","text":"The undertaking shall disclose gross Scope 3 GHG emissions in metric tonnes of CO2eq 44(c)."},{"frame_id":"ESRS_2025-0338_4","text":"The undertaking shall disclose total GHG emissions in metric tonnes of CO2eq 44(d)."}],"highlights":[{"color":0,"sourceStart":4,"sourceEnd":34,"textStart":0,"textEnd":30},{"color":1,"sourceStart":4,"sourceEnd":34,"textStart":0,"textEnd":30},{"color":2,"sourceStart":4,"sourceEnd":34,"textStart":0,"textEnd":30},{"color":3,"sourceStart":4,"sourceEnd":34,"textStart":0,"textEnd":30},{"color":0,"sourceStart":35,"sourceEnd":60,"textStart":59,"textEnd":84},{"color":1,"sourceStart":35,"sourceEnd":60,"textStart":59,"textEnd":84},{"color":2,"sourceStart":35,"sourceEnd":60,"textStart":59,"textEnd":84},{"color":3,"sourceStart":35,"sourceEnd":60,"textStart":51,"textEnd":76},{"color":0,"sourceStart":73,"sourceEnd":100,"textStart":31,"textEnd":58},{"color":1,"sourceStart":109,"sourceEnd":136,"textStart":31,"textEnd":58},{"color":2,"sourceStart":145,"sourceEnd":172,"textStart":31,"textEnd":58},{"color":3,"sourceStart":185,"sourceEnd":204,"textStart":31,"textEnd":50}]},{"passage_id":"ESRS_2025-0851","passage_text":"97. The disclosure required by paragraph 95 shall include:\n\n- (a) the gender pay gap, defined as the difference of average pay levels between female and male employees, expressed as percentage of the average pay level of male employees;\n\n- (b) the annual total remuneration ratio of the highest paid individual to the median annual total remuneration for all employees (excluding the highest-paid individual); and\n\n- (c) where applicable, any contextual information necessary to understand the data and how the data has been compiled and other changes to the underlying data that are to be considered.","requirements":[{"frame_id":"ESRS_2025-0851_1","text":"The disclosure required by paragraph 95 shall include the gender pay gap, defined as the difference of average pay levels between female and male employees, expressed as percentage of the average pay level of male employees, as per paragraph 95."},{"frame_id":"ESRS_2025-0851_2","text":"The disclosure required by paragraph 95 shall include the annual total remuneration ratio of the highest paid individual to the median annual total remuneration for all employees (excluding the highest-paid individual) per paragraph 95."},{"frame_id":"ESRS_2025-0851_3","text":"Where applicable, the disclosure required by paragraph 95 shall include any contextual information necessary to understand the data and how the data has been compiled and other changes to the underlying data that are to be considered."}],"highlights":[{"length":8,"color":0,"sourceStart":4,"sourceEnd":57,"textStart":0,"textEnd":53},{"length":8,"color":1,"sourceStart":4,"sourceEnd":57,"textStart":0,"textEnd":53},{"length":8,"color":2,"sourceStart":4,"sourceEnd":57,"textStart":18,"textEnd":71},{"length":28,"color":0,"sourceStart":66,"sourceEnd":235,"textStart":54,"textEnd":223},{"length":24,"color":1,"sourceStart":244,"sourceEnd":407,"textStart":54,"textEnd":217},{"color":2,"sourceStart":421,"sourceEnd":437,"textStart":0,"textEnd":16},{"length":27,"color":2,"sourceStart":439,"sourceEnd":600,"textStart":72,"textEnd":233}]},{"passage_id":"ESRS_2025-1256","passage_text":"18. The disclosure required under paragraph 16 shall include the following information:\n\n- (a) a description of the procedures in place to prevent, detect, and address allegations or incidents of corruption and bribery;\n\n- (b) whether the investigators or investigating committee are separate from the chain of management involved in the matter; and\n\n- (c) the process, if any, to report outcomes to the administrative, management and supervisory bodies.","requirements":[{"frame_id":"ESRS_2025-1256_1","text":"The disclosure required under paragraph 16 shall include a description of the procedures in place to prevent, detect, and address allegations or incidents of corruption and bribery."},{"frame_id":"ESRS_2025-1256_2","text":"The disclosure required under paragraph 16 shall include whether the investigators or investigating committee are separate from the chain of management involved in the matter."},{"frame_id":"ESRS_2025-1256_3","text":"The disclosure required under paragraph 16 shall include the process, if any, to report outcomes to the administrative, management and supervisory bodies."}],"highlights":[{"length":8,"color":0,"sourceStart":4,"sourceEnd":60,"textStart":0,"textEnd":56},{"length":8,"color":1,"sourceStart":4,"sourceEnd":60,"textStart":0,"textEnd":56},{"color":2,"sourceStart":4,"sourceEnd":60,"textStart":0,"textEnd":56},{"length":19,"color":0,"sourceStart":95,"sourceEnd":218,"textStart":57,"textEnd":180},{"length":17,"color":1,"sourceStart":227,"sourceEnd":344,"textStart":57,"textEnd":174},{"length":14,"color":2,"sourceStart":357,"sourceEnd":453,"textStart":57,"textEnd":153}]}]},"track":"esrs-tbl","taxonomies":{"esrs":{"label":"ESRS topics","choices":[{"id":"E1","name":"Climate change","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Climate change adaptation","items":[],"examples":false},{"label":"Climate change mitigation","items":[],"examples":false},{"label":"Energy","items":[],"examples":false}]},{"id":"E2","name":"Pollution","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Pollution of air","items":[],"examples":false},{"label":"Pollution of water","items":[],"examples":false},{"label":"Pollution of soil","items":[],"examples":false},{"label":"Pollution of living organisms and food resources","items":[],"examples":false},{"label":"Substances of concern","items":[],"examples":false},{"label":"Substances of very high concern","items":[],"examples":false},{"label":"Microplastics","items":[],"examples":false}]},{"id":"E3","name":"Water and marine resources","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Water","items":["Water consumption","Water withdrawals","Water discharges"],"examples":false},{"label":"Marine resources","items":["Water discharges in the oceans","Extraction and use of marine resources"],"examples":false}]},{"id":"E4","name":"Biodiversity and ecosystems","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Direct impact drivers of biodiversity loss","items":["Climate Change","Land-use change, fresh water-use change and sea-use change","Direct exploitation","Invasive alien species","Pollution","Others"],"examples":false},{"label":"Impacts on the state of species","items":["Species population size","Species global extinction risk"],"examples":true},{"label":"Impacts on the extent and condition of ecosystems","items":["Land degradation","Desertification","Soil sealing"],"examples":true},{"label":"Impacts and dependencies on ecosystem services","items":[],"examples":false}]},{"id":"E5","name":"Resource use and circular economy","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Resources inflows, including resource use","items":[],"examples":false},{"label":"Resource outflows related to products and services","items":[],"examples":false},{"label":"Waste","items":[],"examples":false}]},{"id":"S1","name":"Own workforce","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Working conditions","items":["Secure employment","Working time","Adequate wages","Social dialogue","Freedom of association, the existence of works councils and the information, consultation and participation rights of workers","Collective bargaining, including rate of workers covered by collective agreements","Work-life balance","Health and safety"],"examples":false},{"label":"Equal treatment and opportunities for all","items":["Gender equality and equal pay for work of equal value","Training and skills development","Employment and inclusion of persons with disabilities","Measures against violence and harassment in the workplace","Diversity"],"examples":false},{"label":"Other work-related rights","items":["Child labour","Forced labour","Adequate housing","Privacy"],"examples":false}]},{"id":"S2","name":"Workers in the value chain","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Working conditions","items":["Secure employment","Working time","Adequate wages","Social dialogue","Freedom of association, including the existence of work councils","Collective bargaining","Work-life balance","Health and safety"],"examples":false},{"label":"Equal treatment and opportunities for all","items":["Gender equality and equal pay for work of equal value","Training and skills development","The employment and inclusion of persons with disabilities","Measures against violence and harassment in the workplace","Diversity"],"examples":false},{"label":"Other work-related rights","items":["Child labour","Forced labour","Adequate housing","Water and sanitation","Privacy"],"examples":false}]},{"id":"S3","name":"Affected communities","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Communities’ economic, social and cultural rights","items":["Adequate housing","Adequate food","Water and sanitation","Land-related impacts","Security-related impacts"],"examples":false},{"label":"Communities’ civil and political rights","items":["Freedom of expression","Freedom of assembly","Impacts on human rights defenders"],"examples":false},{"label":"Rights of indigenous peoples","items":["Free, prior and informed consent","Self-determination","Cultural rights"],"examples":false}]},{"id":"S4","name":"Consumers and end-users","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Information-related impacts for consumers and/or end-users","items":["Privacy","Freedom of expression","Access to (quality) information"],"examples":false},{"label":"Personal safety of consumers and/or end-users","items":["Health and safety","Security of a person","Protection of children"],"examples":false},{"label":"Social inclusion of consumers and/or end-users","items":["Non-discrimination","Access to products and services","Responsible marketing practices"],"examples":false}]},{"id":"G1","name":"Business conduct","group":"ESRS AR 16 topic reference","subtopics":[{"label":"Corporate culture","items":[],"examples":false},{"label":"Protection of whistle-blowers","items":[],"examples":false},{"label":"Animal welfare","items":[],"examples":false},{"label":"Political engagement and lobbying activities","items":[],"examples":false},{"label":"Management of relationships with suppliers including payment practices","items":[],"examples":false},{"label":"Corruption and bribery","items":["Prevention and detection including training","Incidents"],"examples":false}]}]},"tbl":{"label":"TBL dimensions","choices":[{"id":"Economic","name":"Economic","group":"GRI G4 category reference","description":"The economic dimension of sustainability concerns the organization’s impacts on the economic conditions of its stakeholders, and on economic systems at local, national, and global levels.\n\nThe Economic Category illustrates the flow of capital among different stakeholders, and the main economic impacts of the organization throughout society."},{"id":"Environmental","name":"Environmental","group":"GRI G4 category reference","description":"The environmental dimension of sustainability concerns the organization’s impact on living and non-living natural systems, including land, air, water and ecosystems.\n\nThe Environmental Category covers impacts related to inputs (such as energy and water) and outputs (such as emissions, effluents and waste). In addition, it covers biodiversity, transport, and product and service-related impacts, as well as environmental compliance and expenditures."},{"id":"Social","name":"Social","group":"GRI G4 category reference","description":"The social dimension of sustainability concerns the impacts the organization has on the social systems within which it operates.\n\nThe Social Category includes the sub-Categories:\n\n- Labor Practices and Decent Work\n- Human Rights\n- Society\n- Product Responsibility\n\nMost of the content in the sub-Categories is based on internationally recognized universal standards or other relevant international references."}]}},"options":{"atomicity":["One requirement","Multiple requirements","No requirement"],"extraction_issue":["No identifiable requirement","Not understandable","Missing essential detail","Changed or added meaning","Other"],"forward_nli":["Supported","Contradicted","Neutral"]},"legacyStatuses":["no_applicable_label","insufficient_context"],"legacyExtractionIssues":["Needs source context","Cannot judge"],"localOnly":true}</script>
+  <script>
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+    const { assignment, track, taxonomies, options, legacyStatuses, legacyExtractionIssues, localOnly } = JSON.parse($('sample-data').textContent);
+    const taxonKeys = Object.keys(taxonomies);
+    const $el = (tag, text = '', className = '') => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    };
+    for (const taxonomy of Object.values(taxonomies)) {
+      taxonomy.byId = new Map(taxonomy.choices.map((item) => [item.id, {
+        ...item,
+        label: item.id === item.name ? item.name : `${item.id} — ${item.name}`,
+        search: `${item.id} ${item.name} ${item.group || ''} ${item.category || ''}`.toLocaleLowerCase(),
+      }]));
+    }
+    const frames = assignment.passages.flatMap(({ passage_id, requirements }) => requirements.map(({ frame_id }) => ({ passage_id, frame_id })));
+    const responses = new Map(frames.map(({ frame_id }) => [frame_id, {
+      classifications: Object.fromEntries(taxonKeys.map((key) => [key, null])),
+      atomicity: null, extraction_issue: null, extraction_note: '', forward_nli: null, note: '',
+    }]));
+    const api = localOnly || location.protocol === 'file:' ? null : new URL('api/progress', location.href);
+    const storageKey = `annotation-v1:${track}:${assignment.assignment_id}:${location.pathname}`;
+    const pcfViewKey = `${storageKey}:pcf-view`;
+    const pcfPickerViews = new Set();
+    let pcfView = 'tree';
+    if (track === 'pcf') {
+      try {
+        if (localStorage.getItem(pcfViewKey) === 'list') pcfView = 'list';
+      } catch { /* The picker works without a saved view preference. */ }
+    }
+    let position = 0;
+    let etag = null;
+    let modifiedAt = null;
+    let browserDraft = null;
+    let pending = false;
+    let version = 0;
+    let saveTicket = 0;
+    let saveQueue = Promise.resolve();
+    let hoverColor = null;
+    let keyboardColor = null;
+    let sourceLinks = null;
+    let hideSourceLinksTimer;
+    let switchSourceLinksTimer;
+    let ignoreSourceHover = false;
+
+    function notice(message = '', error = false) {
+      $('notice').textContent = message;
+      $('notice').toggleAttribute('data-error', error);
+    }
+
+    function snapshot() {
+      return {
+        schema_version: 1, assignment_id: assignment.assignment_id, track, position,
+        ...(modifiedAt ? { modified_at: modifiedAt } : {}),
+        annotations: frames.map((record) => ({ ...record, ...responses.get(record.frame_id) })),
+      };
+    }
+
+    function restore(state) {
+      if (state?.schema_version !== 1 || state.assignment_id !== assignment.assignment_id || state.track !== track ||
+        !Number.isInteger(state.position) || !assignment.passages[state.position] ||
+        !Array.isArray(state.annotations) || state.annotations.length > frames.length ||
+        (api && state.annotations.length !== frames.length)) return false;
+      if (!state.annotations.every((record, i) => {
+        const frame = frames[i];
+        return record?.frame_id === frame.frame_id && record.passage_id === frame.passage_id && taxonKeys.every((key) => {
+          const selection = record.classifications?.[key];
+          if (selection === null) return true;
+          if (!Array.isArray(selection?.codes)) return false;
+          if (legacyStatuses.includes(selection.status)) return selection.codes.length === 0;
+          return selection.status === 'labeled' && selection.codes.length && selection.codes.every((code) => taxonomies[key].byId.has(code));
+        });
+      })) return false;
+      position = state.position;
+      modifiedAt = typeof state.modified_at === 'string' && Number.isFinite(Date.parse(state.modified_at))
+        ? new Date(state.modified_at).toISOString() : null;
+      for (const record of state.annotations) {
+        const response = responses.get(record.frame_id);
+        for (const key of taxonKeys) {
+          const selection = record.classifications[key];
+          response.classifications[key] = selection?.status === 'labeled' ? selection : null;
+        }
+        for (const key of Object.keys(options)) response[key] = options[key].includes(record[key]) ? record[key] : null;
+        response.extraction_note = typeof record.extraction_note === 'string' ? record.extraction_note.slice(0, 6000) : '';
+        if (legacyExtractionIssues.includes(record.extraction_issue)) {
+          response.extraction_issue = 'Other';
+          response.extraction_note = [`Previous extraction issue: ${record.extraction_issue}`, response.extraction_note].filter(Boolean).join('\n').slice(0, 6000);
+        }
+        response.note = typeof record.note === 'string' ? record.note.slice(0, 6000) : '';
+        if (record.atomicity === 'Cannot judge') {
+          const withPrevious = ['Previous atomicity answer: Cannot judge', response.note].filter(Boolean).join('\n');
+          if (withPrevious.length <= 6000) response.note = withPrevious;
+        }
+      }
+      return true;
+    }
+
+    function readBrowserDraft() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (!saved || saved === browserDraft) return false;
+        const draft = JSON.parse(saved);
+        const before = JSON.stringify(snapshot());
+        if (!restore(draft?.state)) return false;
+        browserDraft = saved;
+        etag = normalizeRevision(draft.etag);
+        pending = Boolean(api) && draft.pending === true;
+        if (JSON.stringify(snapshot()) !== before) version += 1;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function refreshBrowserDraft() {
+      const before = version;
+      const restored = readBrowserDraft();
+      if (version !== before) render();
+      return restored;
+    }
+
+    function store() {
+      try {
+        const draft = JSON.stringify({ state: snapshot(), etag, pending });
+        localStorage.setItem(storageKey, draft);
+        browserDraft = draft;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function updateProgress() {
+      const count = [...responses.values()].filter(({ classifications }) => taxonKeys.some((key) => classifications[key] !== null)).length;
+      $('progress').max = frames.length;
+      $('progress').value = count;
+      $('progress-text').textContent = `${count}/${frames.length}`;
+    }
+
+    function recordEdit() {
+      version += 1;
+      modifiedAt = new Date().toISOString();
+      pending = Boolean(api);
+      return store();
+    }
+
+    function changed() {
+      const kept = recordEdit();
+      updateProgress();
+      if (!kept) notice('Browser storage is unavailable. Keep this tab open to retain your answers.', true);
+      else notice(api ? 'Cloud sync pending.' : '');
+    }
+
+    function normalizeRevision(value) {
+      return typeof value === 'string' && /^(?:W\/)?"[a-f0-9]{32}"$/.test(value)
+        ? value.replace(/^W\//, '') : null;
+    }
+
+    function responseRevision(result) {
+      return normalizeRevision(result.headers.get('X-Annotation-Revision') || result.headers.get('ETag'));
+    }
+
+    function sendSnapshot(body, revision) {
+      const headers = { 'Content-Type': 'application/json', ...(revision ? { 'If-Match': revision } : { 'If-None-Match': '*' }) };
+      return fetch(api, { method: 'PUT', headers, body, signal: AbortSignal.timeout(12000) });
+    }
+
+    function save() {
+      refreshBrowserDraft();
+      modifiedAt ||= new Date().toISOString();
+      if (!api) {
+        const saved = store();
+        notice(saved ? '' : 'Browser storage is unavailable.', !saved);
+        return;
+      }
+      const ticket = ++saveTicket;
+      pending = true;
+      store();
+      notice('Syncing to cloud…');
+      saveQueue = saveQueue.then(async () => {
+        if (ticket !== saveTicket) return;
+        refreshBrowserDraft();
+        const body = JSON.stringify(snapshot());
+        const savedVersion = version;
+        function stillCurrent() {
+          refreshBrowserDraft();
+          return savedVersion === version && ticket === saveTicket;
+        }
+
+        try {
+          let result = await sendSnapshot(body, etag);
+          if (result.status === 409) {
+            // The cloud supplies its current revision. The answers always come from the browser.
+            if (!stillCurrent()) return;
+            result = await sendSnapshot(body, responseRevision(result));
+          }
+          const revision = responseRevision(result);
+          if (!result.ok || !revision) throw new Error('Save failed');
+          if (!stillCurrent()) return;
+          etag = revision;
+          pending = false;
+          const synced = store();
+          notice(synced ? '' : 'Saved to cloud. Browser storage is unavailable.', !synced);
+        } catch {
+          if (!stillCurrent()) return;
+          const retained = store();
+          notice(retained ? 'Cloud save failed. Your draft is on this device.' : 'Cloud save failed. Keep this tab open to retain your answers.', true);
+        }
+      });
+    }
+
+    function highlightTone(color, emphasis) {
+      const tone = color % 6;
+      if (emphasis === 'strong') return `var(--highlight-strong-${tone})`;
+      const opacity = emphasis === 'faint' ? ' / 0.24' : '';
+      return `rgb(var(--highlight-${tone})${opacity})`;
+    }
+
+    function highlightFill(colors, emphasis) {
+      if (colors.length === 1) return highlightTone(colors[0], emphasis);
+      const band = 100 / colors.length;
+      const stops = colors.map((color, i) => `${highlightTone(color, emphasis)} ${band * i}% ${band * (i + 1)}%`);
+      return `linear-gradient(to bottom, ${stops.join(', ')})`;
+    }
+
+    function updateHighlights() {
+      const active = hoverColor ?? keyboardColor;
+      for (const mark of $('workspace').querySelectorAll('mark[data-colors]')) {
+        if (active === null) {
+          mark.style.removeProperty('--focus-fill');
+          continue;
+        }
+        const colors = mark.dataset.colors.split(' ').map(Number);
+        const fill = colors.includes(active) ? highlightTone(active, 'strong') : highlightFill(colors, 'faint');
+        mark.style.setProperty('--focus-fill', fill);
+      }
+      for (const item of $('requirements').querySelectorAll('.card')) {
+        item.classList.toggle('is-muted', active !== null && Number(item.dataset.requirement) !== active);
+      }
+    }
+
+    function enableHighlightFocus(mark, color) {
+      mark.tabIndex = 0;
+      mark.setAttribute('aria-describedby', 'source-hint');
+      mark.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'touch') { hoverColor = color; updateHighlights(); }
+      });
+      mark.addEventListener('pointerleave', () => { hoverColor = null; updateHighlights(); });
+      mark.addEventListener('focus', () => {
+        if (mark.matches(':focus-visible')) { keyboardColor = color; updateHighlights(); }
+      });
+      mark.addEventListener('blur', () => { keyboardColor = null; updateHighlights(); });
+    }
+
+    function clearSourceLinkTimers() {
+      clearTimeout(hideSourceLinksTimer);
+      clearTimeout(switchSourceLinksTimer);
+    }
+
+    function hideSourceLinks() {
+      clearSourceLinkTimers();
+      if (sourceLinks?.mark.hasAttribute('aria-expanded')) sourceLinks.mark.setAttribute('aria-expanded', 'false');
+      sourceLinks = null;
+      $('highlight-links').hidden = true;
+    }
+
+    function positionSourceLinks() {
+      if (!sourceLinks) return;
+      const popup = $('highlight-links');
+      const sourceBox = $('source-text').getBoundingClientRect();
+      const lineBoxes = [...sourceLinks.mark.getClientRects()].filter((box) =>
+        box.bottom > Math.max(0, sourceBox.top) && box.top < Math.min(innerHeight, sourceBox.bottom),
+      );
+      if (!lineBoxes.length) { hideSourceLinks(); return; }
+      const pointer = sourceLinks.pointer;
+      const anchor = lineBoxes.find((box) => pointer && pointer.x >= box.left && pointer.x <= box.right && pointer.y >= box.top && pointer.y <= box.bottom) || lineBoxes[0];
+      const { width, height } = popup.getBoundingClientRect();
+      const center = pointer ? Math.max(anchor.left, Math.min(anchor.right, pointer.x)) : anchor.left + anchor.width / 2;
+      const left = Math.max(8, Math.min(innerWidth - width - 8, center - width / 2));
+      const preferredTop = anchor.top - height;
+      const top = preferredTop >= 8 ? preferredTop : Math.min(anchor.bottom, innerHeight - height - 8);
+      popup.style.left = `${left}px`;
+      popup.style.top = `${top}px`;
+    }
+
+    function goToRequirement(color) {
+      hideSourceLinks();
+      ignoreSourceHover = true;
+      const target = $('requirements').querySelector(`[data-requirement="${color}"]`);
+      target.querySelector('h3').focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
+
+    function showSourceLinks(mark, colors, pointer = null) {
+      clearSourceLinkTimers();
+      const popup = $('highlight-links');
+      if (sourceLinks?.mark !== mark) {
+        hideSourceLinks();
+        sourceLinks = { mark, pointer, pinned: false };
+        popup.replaceChildren(...colors.map((color) => {
+          const label = `Requirement ${color + 1}`;
+          const button = $el('button');
+          button.type = 'button';
+          const dot = $el('span', '', 'highlight-dot');
+          dot.style.background = highlightTone(color, 'strong');
+          dot.setAttribute('aria-hidden', 'true');
+          button.append(dot, document.createTextNode(label));
+          button.addEventListener('click', () => goToRequirement(color));
+          return button;
+        }));
+        if (mark.hasAttribute('aria-expanded')) mark.setAttribute('aria-expanded', 'true');
+        popup.hidden = false;
+      } else if (pointer) {
+        sourceLinks.pointer = pointer;
+      }
+      positionSourceLinks();
+    }
+
+    function scheduleHideSourceLinks() {
+      clearSourceLinkTimers();
+      hideSourceLinksTimer = setTimeout(() => {
+        const focus = document.activeElement;
+        if (sourceLinks && !sourceLinks.pinned && focus !== sourceLinks.mark && !$('highlight-links').contains(focus)) hideSourceLinks();
+      }, 170);
+    }
+
+    function enableSourceLinks(mark, colors) {
+      mark.tabIndex = 0;
+      mark.setAttribute('role', 'button');
+      mark.setAttribute('aria-describedby', 'source-hint');
+      if (colors.length > 1) {
+        mark.setAttribute('aria-expanded', 'false');
+        mark.setAttribute('aria-controls', 'highlight-links');
+      }
+      function activate() {
+        if (colors.length === 1) { goToRequirement(colors[0]); return; }
+        showSourceLinks(mark, colors);
+        if (!sourceLinks) return;
+        sourceLinks.pinned = true;
+        $('highlight-links').firstElementChild.focus({ preventScroll: true });
+      }
+      mark.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'touch' || ignoreSourceHover || sourceLinks?.pinned) return;
+        const pointer = { x: event.clientX, y: event.clientY };
+        if (!sourceLinks || sourceLinks.mark === mark) { showSourceLinks(mark, colors, pointer); return; }
+        // Give the pointer time to cross a neighboring highlight on its way to the open menu.
+        clearSourceLinkTimers();
+        switchSourceLinksTimer = setTimeout(() => {
+          if (mark.matches(':hover') && !sourceLinks?.pinned) showSourceLinks(mark, colors, pointer);
+        }, 240);
+      });
+      mark.addEventListener('pointerleave', scheduleHideSourceLinks);
+      mark.addEventListener('focus', () => showSourceLinks(mark, colors));
+      mark.addEventListener('click', () => { if (getSelection()?.isCollapsed !== false) activate(); });
+      mark.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); }
+      });
+    }
+
+    function paint(target, text, spans) {
+      const boundaries = [...new Set([0, text.length, ...spans.flatMap(({ start, end }) => [start, end])])].sort((a, b) => a - b);
+      target.replaceChildren();
+      for (let i = 0; i < boundaries.length - 1; i += 1) {
+        const start = boundaries[i];
+        const end = boundaries[i + 1];
+        const colors = spans.filter((span) => span.start <= start && span.end >= end).map(({ color }) => color).sort((a, b) => a - b);
+        const content = text.slice(start, end);
+        if (!colors.length) { target.append(document.createTextNode(content)); continue; }
+        const mark = $el('mark', content);
+        mark.dataset.colors = colors.join(' ');
+        mark.style.setProperty('--default-fill', highlightFill(colors));
+        if (target.id === 'source-text') enableSourceLinks(mark, colors);
+        else enableHighlightFocus(mark, colors[0]);
+        target.append(mark);
+      }
+    }
+
+    function filterChoices(taxonomy, query) {
+      const words = query.trim().toLocaleLowerCase().split(/\s+/);
+      return [...taxonomy.byId.values()].filter((item) => words.every((word) => item.search.includes(word)));
+    }
+
+    function setPcfView(view) {
+      if (pcfView === view) return;
+      pcfView = view;
+      try { localStorage.setItem(pcfViewKey, view); } catch { /* Keep the tab's current choice. */ }
+      for (const refreshView of pcfPickerViews) refreshView();
+    }
+
+    function makePicker(key, response) {
+      const taxonomy = taxonomies[key];
+      const { label, byId } = taxonomy;
+      const picker = $el('details', '', 'picker');
+      picker.open = true;
+      const heading = $el('summary', label);
+      const searchLabel = $el('label', '', 'search-label');
+      searchLabel.append($el('span', `Search ${label.toLowerCase()}`, 'sr-only'));
+      const search = $el('input');
+      search.type = 'search';
+      search.autocomplete = 'off';
+      search.placeholder = key === 'pcf' ? 'Search name or ID' : 'Search';
+      searchLabel.append(search);
+      const results = $el('div', '', 'results');
+      results.setAttribute('role', 'group');
+      results.setAttribute('aria-label', `${label} choices`);
+      const selected = $el('div', '', 'selected');
+
+      function choose(value) {
+        response.classifications[key] = value;
+        showSelection();
+        for (const box of results.querySelectorAll('input')) box.checked = value?.codes.includes(box.value) || false;
+        changed();
+      }
+
+      function toggle(code, checked) {
+        const codes = new Set(response.classifications[key]?.codes || []);
+        if (checked) codes.add(code);
+        else codes.delete(code);
+        choose(codes.size ? { status: 'labeled', codes: [...codes] } : null);
+      }
+
+      function showSelection() {
+        const value = response.classifications[key];
+        selected.replaceChildren();
+        for (const code of value?.codes || []) {
+          const caption = byId.get(code).label;
+          const button = $el('button', `${caption} ×`);
+          button.type = 'button';
+          button.setAttribute('aria-label', `Remove ${caption}`);
+          button.addEventListener('click', () => { toggle(code, false); (key === 'tbl' ? results.querySelector('input') : search)?.focus(); });
+          selected.append(button);
+        }
+      }
+
+      function checkboxOption(item) {
+        const option = $el('label', '', 'option');
+        const checkbox = $el('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = item.id;
+        checkbox.checked = response.classifications[key]?.codes.includes(item.id) || false;
+        checkbox.setAttribute('aria-label', item.label);
+        checkbox.addEventListener('change', () => toggle(item.id, checkbox.checked));
+        option.append(checkbox, $el('span', item.label));
+        return option;
+      }
+
+      function showChoices() {
+        const query = search.value.trim();
+        const matches = filterChoices(taxonomy, query);
+        const tree = key === 'pcf' && pcfView === 'tree';
+        results.classList.toggle('pcf-tree', tree);
+        if (!matches.length) results.replaceChildren($el('p', 'No matching labels.', 'hint'));
+        else if (tree) results.replaceChildren(pcfHierarchy(matches, 'pcf-branch', Boolean(query), checkboxOption));
+        else results.replaceChildren(...matches.map(checkboxOption));
+        results.scrollTop = 0;
+      }
+
+      search.addEventListener('input', showChoices);
+      picker.append(heading);
+      if (key === 'pcf') {
+        const toolbar = $el('div', '', 'picker-toolbar');
+        const switcher = $el('div', '', 'picker-view');
+        switcher.setAttribute('role', 'group');
+        switcher.setAttribute('aria-label', 'Process picker view');
+        const treeButton = $el('button', 'Tree');
+        const listButton = $el('button', 'List');
+        treeButton.type = listButton.type = 'button';
+        treeButton.addEventListener('click', () => setPcfView('tree'));
+        listButton.addEventListener('click', () => setPcfView('list'));
+        const refreshView = () => {
+          treeButton.setAttribute('aria-pressed', pcfView === 'tree');
+          listButton.setAttribute('aria-pressed', pcfView === 'list');
+          showChoices();
+        };
+        pcfPickerViews.add(refreshView);
+        switcher.append(treeButton, listButton);
+        toolbar.append(searchLabel, switcher);
+        picker.append(toolbar);
+        refreshView();
+      } else {
+        if (key !== 'tbl') picker.append(searchLabel);
+        showChoices();
+      }
+      picker.append(results, selected);
+      showSelection();
+      return picker;
+    }
+
+    function reviewSelect(response, key, caption, hint) {
+      const label = $el('label', caption);
+      const select = $el('select');
+      const blank = new Option('', '');
+      blank.setAttribute('aria-label', key === 'extraction_issue' ? 'No issue' : 'No answer');
+      select.append(blank, ...options[key].map((choice) => new Option(choice, choice)));
+      select.value = response[key] || '';
+      select.setAttribute('aria-label', caption);
+      select.addEventListener('change', () => { response[key] = select.value || null; changed(); });
+      label.append(select);
+      if (hint) label.append($el('span', hint, 'hint'));
+      return label;
+    }
+
+    function reviewNote(response, key, caption, className = '') {
+      const label = $el('label', caption, className);
+      const note = $el('textarea');
+      note.rows = 1;
+      note.maxLength = 6000;
+      note.value = response[key];
+      note.addEventListener('input', () => { response[key] = note.value; changed(); });
+      label.append(note);
+      return label;
+    }
+
+    function reviewFields(response) {
+      const optional = $el('details', '', 'optional');
+      optional.open = true;
+      const fields = $el('div', '', 'review-fields');
+      const extraction = $el('div', '', 'extraction-fields full');
+      extraction.append(
+        reviewSelect(response, 'extraction_issue', 'Requirement extraction issue', 'Leave blank if there is no issue or you skip this check.'),
+        reviewNote(response, 'extraction_note', 'Extraction note'),
+      );
+      fields.append(
+        extraction,
+        reviewSelect(response, 'atomicity', 'Requirement atomicity', 'Atomicity check: does the text express one or more requirements?'),
+        reviewSelect(response, 'forward_nli', 'Source passage support', 'Neutral means the passage neither supports nor contradicts the requirement.'),
+        reviewNote(response, 'note', 'Optional note', 'full'),
+      );
+      optional.append($el('summary', 'Optional checks'), fields);
+      return optional;
+    }
+
+    function card(record, index, matches) {
+      const item = $el('article', '', 'card');
+      item.dataset.tone = index % 6;
+      item.dataset.requirement = index;
+      const heading = $el('h3', `Requirement ${index + 1}`);
+      heading.tabIndex = -1;
+      const text = $el('p', '', 'requirement-text');
+      paint(text, record.text, matches.map(({ textStart, textEnd }) => ({ start: textStart, end: textEnd, color: index })));
+      const response = responses.get(record.frame_id);
+      const pickers = $el('div', '', track === 'pcf' ? 'pickers' : 'pickers sustainability');
+      for (const key of taxonKeys) pickers.append(makePicker(key, response));
+      item.append(heading, text, pickers, reviewFields(response));
+      return item;
+    }
+
+    function render() {
+      hideSourceLinks();
+      ignoreSourceHover = false;
+      hoverColor = null;
+      keyboardColor = null;
+      const passage = assignment.passages[position];
+      $('page-number').value = position + 1;
+      $('prev').disabled = position === 0;
+      $('next').disabled = position === assignment.passages.length - 1;
+      const spans = passage.highlights.map(({ sourceStart, sourceEnd, color }) => ({ start: sourceStart, end: sourceEnd, color }));
+      paint($('source-text'), passage.passage_text, spans);
+      $('source-hint').hidden = !spans.length;
+      const overlap = $('source-text').querySelector('mark[data-colors*=" "]');
+      const interaction = 'Click a source highlight to find its requirement. Hover over or focus a highlighted requirement phrase to emphasize its match.';
+      $('source-hint').textContent = overlap ? `Striped text is shared by multiple requirements. ${interaction}` : interaction;
+      $('source-text').scrollTop = 0;
+      const count = passage.requirements.length;
+      $('requirement-count').textContent = `${count} ${count === 1 ? 'requirement' : 'requirements'}`;
+      pcfPickerViews.clear();
+      $('requirements').replaceChildren(...passage.requirements.map((record, index) => card(record, index, passage.highlights.filter(({ color }) => color === index))));
+      updateProgress();
+    }
+
+    function move(target) {
+      if (!assignment.passages[target] || target === position) return;
+      position = target;
+      recordEdit();
+      render();
+      save();
+      window.scrollTo(0, 0);
+    }
+
+    function disclosure(title, className, open) {
+      const details = $el('details', '', className);
+      details.open = open;
+      details.append($el('summary', title));
+      return details;
+    }
+
+    function referenceEntry(entry, open) {
+      const details = disclosure(entry.label, 'reference-entry', open);
+      if (entry.subtopics) {
+        const list = $el('ul', '', 'esrs-subtopics');
+        for (const { label, items, examples } of entry.subtopics) {
+          const subtopic = $el('li');
+          subtopic.append($el(items.length ? 'strong' : 'span', label));
+          if (examples) subtopic.append($el('span', 'Examples', 'esrs-examples hint'));
+          if (items.length) {
+            const nested = $el('ul');
+            nested.append(...items.map((item) => $el('li', item)));
+            subtopic.append(nested);
+          }
+          list.append(subtopic);
+        }
+        details.append(list);
+      } else if (entry.description) {
+        details.append($el('p', entry.description));
+      }
+      return details;
+    }
+
+    function groupReferences(entries, field) {
+      const groups = new Map();
+      for (const entry of entries) {
+        const title = entry[field];
+        if (!groups.has(title)) groups.set(title, []);
+        groups.get(title).push(entry);
+      }
+      return groups;
+    }
+
+    function pcfHierarchy(matches, className, open, renderProcess) {
+      const tree = document.createDocumentFragment();
+      for (const [title, entries] of groupReferences(matches, 'category')) {
+        const category = disclosure(title, className, open);
+        for (const [groupTitle, processes] of groupReferences(entries, 'group')) {
+          const group = disclosure(groupTitle, className, open);
+          group.append(...processes.map(renderProcess));
+          category.append(group);
+        }
+        tree.append(category);
+      }
+      return tree;
+    }
+
+    function renderReferences() {
+      const root = $('reference-list');
+      const query = $('reference-search').value.trim();
+      root.replaceChildren();
+      for (const [key, taxonomy] of Object.entries(taxonomies)) {
+        const matches = filterChoices(taxonomy, query);
+        if (!matches.length) continue;
+        if (key === 'pcf') {
+          root.append(pcfHierarchy(matches, 'reference-group', Boolean(query), (process) => referenceEntry(process, matches.length === 1)));
+        } else {
+          const group = disclosure(taxonomy.label, 'reference-group', true);
+          group.append(...matches.map((entry) => referenceEntry(entry, Boolean(query) && matches.length === 1)));
+          root.append(group);
+        }
+      }
+      if (!root.childElementCount) root.append($el('p', 'No matching labels.', 'hint'));
+      $('reference-body').scrollTop = 0;
+    }
+
+    function showGuideSection(classification) {
+      $('classification-guide').hidden = !classification;
+      $('reference-search-label').hidden = !classification;
+      $('checks-guide').hidden = classification;
+      $('show-classification-guide').setAttribute('aria-pressed', classification);
+      $('show-checks-guide').setAttribute('aria-pressed', !classification);
+      $('reference-body').scrollTop = 0;
+    }
+
+    function closeGuide() {
+      const drawer = $('drawer');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) drawer.close();
+      else drawer.setAttribute('data-closing', '');
+    }
+
+    async function start() {
+      if (!readBrowserDraft() && api) {
+        try {
+          const result = await fetch(api, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+          if (!result.ok) throw new Error('Unable to load');
+          const { state } = await result.json();
+          if (!readBrowserDraft() && state && restore(state)) {
+            etag = responseRevision(result);
+            const cached = store();
+            notice(cached ? 'Cloud progress restored.' : 'Cloud progress restored. Browser storage is unavailable.', !cached);
+          } else {
+            notice();
+          }
+        } catch {
+          if (readBrowserDraft()) notice();
+          else notice('Cloud progress is unavailable.', true);
+        }
+      } else {
+        notice();
+      }
+      $('page-number').max = assignment.passages.length;
+      $('page-total').textContent = `/ ${assignment.passages.length}`;
+      render();
+      $('workspace').inert = false;
+      if (pending && navigator.onLine) save();
+    }
+
+    $('prev').addEventListener('click', () => move(position - 1));
+    $('next').addEventListener('click', () => move(position + 1));
+    $('page-form').addEventListener('submit', (event) => { event.preventDefault(); move($('page-number').valueAsNumber - 1); });
+    window.addEventListener('storage', (event) => {
+      if (event.key !== storageKey || $('workspace').inert || !refreshBrowserDraft()) return;
+      notice(pending ? 'Cloud sync pending.' : 'Progress updated from this browser.');
+    });
+    window.addEventListener('online', () => {
+      if (pending) save();
+    });
+    $('highlight-links').addEventListener('pointerenter', clearSourceLinkTimers);
+    $('highlight-links').addEventListener('pointerleave', scheduleHideSourceLinks);
+    function closeSourceLinksOutside(event) {
+      if (sourceLinks && event.target !== sourceLinks.mark && !$('highlight-links').contains(event.target)) hideSourceLinks();
+    }
+    document.addEventListener('pointerdown', closeSourceLinksOutside);
+    document.addEventListener('pointermove', (event) => {
+      if (!ignoreSourceHover || event.pointerType === 'touch') return;
+      ignoreSourceHover = false;
+      const mark = event.target.closest('#source-text mark');
+      if (mark) showSourceLinks(mark, mark.dataset.colors.split(' ').map(Number), { x: event.clientX, y: event.clientY });
+    });
+    document.addEventListener('focusin', closeSourceLinksOutside);
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !sourceLinks) return;
+      if ($('highlight-links').contains(document.activeElement)) sourceLinks.mark.focus({ preventScroll: true });
+      hideSourceLinks();
+    });
+    window.addEventListener('scroll', positionSourceLinks, { capture: true, passive: true });
+    window.addEventListener('resize', positionSourceLinks);
+    $('classification-intro').hidden = track === 'pcf';
+    $('reference-search').placeholder = track === 'pcf' ? 'Process name, group, or ID' : 'Topic, dimension, or code';
+    $('references').addEventListener('click', () => {
+      if (!$('reference-list').childElementCount) renderReferences();
+      $('drawer').showModal();
+      $('references').setAttribute('aria-expanded', 'true');
+      ($('classification-guide').hidden ? $('show-checks-guide') : $('show-classification-guide')).focus();
+    });
+    $('reference-search').addEventListener('input', renderReferences);
+    $('show-classification-guide').addEventListener('click', () => showGuideSection(true));
+    $('show-checks-guide').addEventListener('click', () => showGuideSection(false));
+    $('close-drawer').addEventListener('click', closeGuide);
+    $('drawer').addEventListener('cancel', (event) => { event.preventDefault(); closeGuide(); });
+    $('drawer').addEventListener('click', (event) => {
+      if (event.target === $('drawer')) closeGuide();
+    });
+    $('drawer').addEventListener('animationend', (event) => {
+      if (event.animationName === 'slide-out') $('drawer').close();
+    });
+    $('drawer').addEventListener('close', () => {
+      $('drawer').removeAttribute('data-closing');
+      $('references').setAttribute('aria-expanded', 'false');
+      $('references').focus();
+    });
+    start();
+  </script>
+</body>
+</html>
